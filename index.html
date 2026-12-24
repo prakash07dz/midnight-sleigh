@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Midnight Sleigh</title>
+<meta name="description" content="Fly Santa's sleigh over a snowy village, drop presents down glowing chimneys and dodge snowball-throwing snowmen. A free 3D Christmas game for your browser.">
+<meta property="og:title" content="Midnight Sleigh">
+<meta property="og:description" content="A free 3D Christmas game. Fly the sleigh, fill the chimneys, dodge the snowmen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1c52">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Santa's sleigh flying over a snowy village"></canvas>
+<div id="load"><p>Harnessing the reindeer</p></div>
+
+<div id="hud" hidden>
+  <div class="tl"><div id="score">0</div><div class="combo"><b id="mult">×1</b><span id="pips"><i></i><i></i><i></i></span></div>
+    <div class="fx"><span id="fShd">Shield</span><span id="fMag">Magnet</span><span id="fDbl">Double</span></div></div>
+  <div class="tr"><div id="hearts" role="img" aria-label="3 of 3 hearts"><svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 11.5 1 7a5.7 5.7 0 0 1 11-2.2A5.7 5.7 0 0 1 23 7c0 4.5-4 8.5-11 14z"/></svg><svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 11.5 1 7a5.7 5.7 0 0 1 11-2.2A5.7 5.7 0 0 1 23 7c0 4.5-4 8.5-11 14z"/></svg><svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 11.5 1 7a5.7 5.7 0 0 1 11-2.2A5.7 5.7 0 0 1 23 7c0 4.5-4 8.5-11 14z"/></svg></div>
+    <button id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z"/></svg></button></div>
+  <div id="boss" hidden><span>Old Grumblefrost</span><div><i id="bossBar"></i></div></div>
+  <div id="banner"><b id="bA"></b><span id="bB"></span></div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="toast"><b id="toastA"></b><span id="toastB"></span></div>
+  <p id="tip"></p>
+  <div id="rushBox"><span>Rush</span><div><i id="meter"></i></div></div>
+  <button id="bRush" class="pad" type="button" aria-label="Rush"><svg viewBox="0 0 48 48"><path d="M27 3 9 27h12l-3 18 20-26H26z"/></svg></button>
+  <button id="bRoll" class="pad" type="button" aria-label="Barrel roll"><svg viewBox="0 0 48 48"><path d="M24 7a17 17 0 1 0 16.5 21h-6.3A11 11 0 1 1 31 15.5L25 21h17V5l-6.5 6.2A17 17 0 0 0 24 7z"/></svg></button>
+  <button id="bDrop" class="pad" type="button" aria-label="Drop present"><svg viewBox="0 0 48 48"><path d="M7 21h15v22H9a2 2 0 0 1-2-2zM26 21h15v20a2 2 0 0 1-2 2H26zM5 12h17v6H5zM26 12h17v6H26zM23 11c-9 0-13-3-11-7s9-1 12 5c3-6 10-9 12-5s-2 7-11 7z"/></svg></button>
+</div>
+
+<main id="menu" hidden>
+  <h1>Midnight Sleigh</h1>
+  <p id="best"></p>
+  <div class="row"><button id="play" class="go" type="button"><span>Take off</span></button><button id="toShop" class="alt" type="button">Workshop <svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 6.8 7.3.9-5.4 5.1 1.4 7.3L12 18l-6.5 3.600 1.4-7.3L1.5 9.200l7.3-.9z"/></svg><b class="bank">0</b></button></div>
+  <p class="how mouse">Steer with the mouse or W A S D. Click or Space drops a present. Q and E roll. Shift is rush.</p>
+  <p class="how finger">Drag to steer, tap to drop a present. Buttons roll and rush.</p>
+  <div class="foot"><div class="rides" role="group" aria-label="Choose your sleigh"></div>
+    <div class="opts"><button type="button" data-opt="music">Music <b></b></button><button type="button" data-opt="sfx">Sound <b></b></button><button type="button" data-opt="gfx">Graphics <b></b></button></div></div>
+</main>
+
+<section id="pause" class="veil" hidden aria-label="Paused"><div class="card"><h2>Holding the reins</h2><ul class="goals" aria-label="Goals"></ul><button id="resume" class="go" type="button"><span>Keep flying</span></button>
+  <div class="opts"><button type="button" data-opt="music">Music <b></b></button><button type="button" data-opt="sfx">Sound <b></b></button><button type="button" data-opt="gfx">Graphics <b></b></button></div>
+  <div class="links"><button id="restart" type="button">Restart</button><button id="quit" type="button">Quit to title</button></div></div></section>
+
+<section id="over" class="veil" hidden aria-label="Flight over"><div class="card"><h2 id="oHead"></h2><div id="oScore"></div><p><span id="oBest"></span> <b id="oStars"></b></p><p id="oNew" hidden></p>
+  <dl><div><dt>Presents delivered</dt><dd id="oGiven"></dd></div><div><dt>Longest streak</dt><dd id="oStreak"></dd></div><div><dt>Distance flown</dt><dd id="oDist"></dd></div><div><dt>Snowmen bonked</dt><dd id="oBonk"></dd></div></dl><ul class="goals" aria-label="Goals"></ul>
+  <button id="again" class="go" type="button"><span>Fly again</span></button><div class="links"><button id="oShop" type="button">Workshop (<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 6.8 7.3.9-5.4 5.1 1.4 7.3L12 18l-6.5 3.600 1.4-7.3L1.5 9.200l7.3-.9z"/></svg><b class="bank">0</b>)</button><button id="toMenu" type="button">Back to title</button></div><a class="credit" target="_blank" rel="noopener" href="https://www.linkedin.com/in/prakashparmar1503/">Created by <b>Prakash Parmar</b></a></div></section>
+<section id="shop" class="veil" hidden aria-label="Workshop"><div class="card wide"><button id="shopX" type="button" aria-label="Close workshop"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h2>Elf workshop</h2><p class="purse"><svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 6.8 7.3.9-5.4 5.1 1.4 7.3L12 18l-6.5 3.600 1.4-7.3L1.5 9.200l7.3-.9z"/></svg><b class="bank">0</b> stars to spend</p>
+  <ul id="ups"></ul><h3>Goals</h3><ul class="goals" aria-label="Goals"></ul><h3>Sleighs</h3><div class="rides" role="group" aria-label="Choose your sleigh"></div>
+  <button id="shopClose" class="go" type="button"><span>Done</span></button></div></section>
+<div id="live" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
